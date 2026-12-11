@@ -1,46 +1,50 @@
 <%- include('partials/header') %>
 
-<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
-  <h1 style="margin:0;">Access Report: <%= doc.filename %></h1>
-  <% if (chainStatus.valid) { %>
-    <span class="badge badge-valid">Chain Integrity: VALID (<%= chainStatus.totalEntries %> entries)</span>
-  <% } else { %>
-    <span class="badge badge-broken">Chain Integrity: BROKEN at seq #<%= chainStatus.brokenAtSeq %></span>
-  <% } %>
+<div class="page-head">
+  <div>
+    <h1>Access Report: <%= doc.filename %></h1>
+    <p class="muted" style="margin:0;">Verified timeline of views and downloads from the audit chain.</p>
+  </div>
+  <div class="actions">
+    <% if (chainStatus.valid) { %>
+      <span class="badge badge-valid">Chain Integrity: VALID (<%= chainStatus.totalEntries %> entries)</span>
+    <% } else { %>
+      <span class="badge badge-broken">Chain Integrity: BROKEN at seq #<%= chainStatus.brokenAtSeq %></span>
+    <% } %>
+    <a href="/documents/owned" class="btn btn-secondary btn-sm">&larr; My Documents</a>
+    <a href="/documents/<%= doc._id %>/audit" class="btn btn-sm">Full Audit Trail</a>
+  </div>
 </div>
-
-<p class="muted">
-  <a href="/documents/owned" style="color: var(--accent);">&larr; Back to My Documents</a>
-  | <a href="/documents/<%= doc._id %>/audit" style="color: var(--accent);">Full Audit Trail</a>
-</p>
 
 <div class="card">
   <h2>Who Viewed or Downloaded</h2>
   <% if (events.length === 0) { %>
     <p class="muted">No view or download events recorded yet.</p>
   <% } else { %>
-    <table>
-      <thead>
-        <tr>
-          <th>Seq</th>
-          <th>When (UTC)</th>
-          <th>Who</th>
-          <th>Action</th>
-          <th>IP</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% events.forEach(function(ev) { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
           <tr>
-            <td>#<%= ev.seq %></td>
-            <td class="muted"><%= new Date(ev.ts).toISOString() %></td>
-            <td><%= ev.actorEmail %></td>
-            <td><span class="badge badge-info"><%= ev.action %></span></td>
-            <td class="muted"><%= ev.ip %></td>
+            <th>Seq</th>
+            <th>When (UTC)</th>
+            <th>Who</th>
+            <th>Action</th>
+            <th>IP</th>
           </tr>
-        <% }) %>
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          <% events.forEach(function(ev) { %>
+            <tr>
+              <td><code>#<%= ev.seq %></code></td>
+              <td class="muted"><%= new Date(ev.ts).toISOString() %></td>
+              <td><%= ev.actorEmail %></td>
+              <td><span class="badge badge-info"><%= ev.action.toUpperCase() %></span></td>
+              <td class="muted"><%= ev.ip %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
   <% } %>
 </div>
 

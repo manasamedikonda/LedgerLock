@@ -1,14 +1,19 @@
 <%- include('partials/header') %>
 
-<h1>Share &amp; Manage: <%= doc.filename %></h1>
-<p class="muted"><a href="/documents/owned" style="color: var(--accent);">&larr; Back to My Documents</a></p>
+<div class="page-head">
+  <div>
+    <h1>Share &amp; Manage: <%= doc.filename %></h1>
+    <p class="muted" style="margin:0;">Grant VIEW or DOWNLOAD access, set optional expiry, or revoke immediately.</p>
+  </div>
+  <a href="/documents/owned" class="btn btn-secondary btn-sm">&larr; Back to My Documents</a>
+</div>
 
 <% if (error) { %>
   <div class="alert-error"><%= error %></div>
 <% } %>
 
 <div class="card">
-  <h2>Grant Access</h2>
+  <h2>Grant or Update Access</h2>
   <form method="POST" action="/documents/<%= doc._id %>/share">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <label for="email">Recipient Email</label>
@@ -16,8 +21,8 @@
 
     <label for="level">Permission Level</label>
     <select id="level" name="level">
-      <option value="view">view (inline only)</option>
-      <option value="download">download (view + attachment download)</option>
+      <option value="view">VIEW (inline preview only)</option>
+      <option value="download">DOWNLOAD (preview + original file download)</option>
     </select>
 
     <label for="expiresAt">Optional Expiry (leave blank for no expiry)</label>
@@ -30,51 +35,53 @@
 <div class="card">
   <h2>Current &amp; Past Grants</h2>
   <% if (grants.length === 0) { %>
-    <p class="muted">This document has not been shared with anyone.</p>
+    <p class="muted">This document has not been shared with anyone yet.</p>
   <% } else { %>
-    <table>
-      <thead>
-        <tr>
-          <th>User</th>
-          <th>Level</th>
-          <th>Expires</th>
-          <th>Status</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% grants.forEach(function(g) {
-          const isRevoked = Boolean(g.revokedAt);
-          const isExpired = !isRevoked && g.expiresAt && new Date(g.expiresAt) <= new Date();
-        %>
+    <div class="table-wrap">
+      <table>
+        <thead>
           <tr>
-            <td><%= g.userId ? g.userId.email : 'Unknown' %></td>
-            <td><span class="badge badge-info"><%= g.level %></span></td>
-            <td class="muted"><%= g.expiresAt ? new Date(g.expiresAt).toLocaleString() : 'Never' %></td>
-            <td>
-              <% if (isRevoked) { %>
-                <span class="badge badge-broken">Revoked</span>
-              <% } else if (isExpired) { %>
-                <span class="badge badge-warn">Expired</span>
-              <% } else { %>
-                <span class="badge badge-valid">Active</span>
-              <% } %>
-            </td>
-            <td>
-              <% if (!isRevoked && g.userId) { %>
-                <form class="inline-form" method="POST" action="/documents/<%= doc._id %>/revoke">
-                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                  <input type="hidden" name="userId" value="<%= g.userId._id %>">
-                  <button type="submit" class="btn btn-danger">Revoke Immediately</button>
-                </form>
-              <% } else { %>
-                <span class="muted">&mdash;</span>
-              <% } %>
-            </td>
+            <th>User</th>
+            <th>Level</th>
+            <th>Expires</th>
+            <th>Status</th>
+            <th>Action</th>
           </tr>
-        <% }) %>
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          <% grants.forEach(function(g) {
+            const isRevoked = Boolean(g.revokedAt);
+            const isExpired = !isRevoked && g.expiresAt && new Date(g.expiresAt) <= new Date();
+          %>
+            <tr>
+              <td><strong><%= g.userId ? g.userId.email : 'Unknown' %></strong></td>
+              <td><span class="badge badge-info"><%= g.level.toUpperCase() %></span></td>
+              <td class="muted"><%= g.expiresAt ? new Date(g.expiresAt).toLocaleString() : 'Never' %></td>
+              <td>
+                <% if (isRevoked) { %>
+                  <span class="badge badge-broken">Revoked</span>
+                <% } else if (isExpired) { %>
+                  <span class="badge badge-warn">Expired</span>
+                <% } else { %>
+                  <span class="badge badge-valid">Active</span>
+                <% } %>
+              </td>
+              <td>
+                <% if (!isRevoked && g.userId) { %>
+                  <form class="inline-form" method="POST" action="/documents/<%= doc._id %>/revoke">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="userId" value="<%= g.userId._id %>">
+                    <button type="submit" class="btn btn-danger btn-sm">Revoke Immediately</button>
+                  </form>
+                <% } else { %>
+                  <span class="muted">&mdash;</span>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
   <% } %>
 </div>
 

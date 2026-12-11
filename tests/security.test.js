@@ -367,4 +367,38 @@ describe('LedgerLock Security Guarantees', () => {
       expect(postCookies[0]).not.toEqual(preCookies[0]);
     }
   });
+
+  test('UI routes: landing page, HTML audit verify, document preview, and admin role gate', async () => {
+    const landingRes = await request(app).get('/');
+    expect(landingRes.status).toBe(200);
+    expect(landingRes.text).toContain('Your Documents. Your Control. Your Trust.');
+
+    const agentA = request.agent(app);
+    const agentB = request.agent(app);
+    await signupAndLogin(agentA, 'ui-owner@example.com');
+    await signupAndLogin(agentB, 'ui-other@example.com');
+
+    // Normal user cannot access /admin
+    const adminRes = await agentA.get('/admin');
+    expect(adminRes.status).toBe(403);
+
+    // HTML Accept header on /audit/verify renders HTML UI instead of raw JSON
+    const verifyHtml = await agentA.get('/audit/verify').set('Accept', 'text/html');
+    expect(verifyHtml.status).toBe(200);
+    expect(verifyHtml.text).toContain('Audit Chain Integrity Verification');
+
+    // Upload a doc and check /preview gating
+    const csrfA = await getAgentCsrf(agentA);
+    await agentA
+      .post('/documents/upload')
+      .field('_csrf', csrfA)
+      .attach('file', Buffer.from('preview body'), {
+        filename: 'preview.txt',
+        contentType: 'text/plain',
+      });
+
+    const doc = await Document.findOne({ filename: 'preview.txt' }).lean();
+    expect((await agentA.get(`/documents/${doc._id}/preview`)).status).toBe(200);
+    expect((await agentB.get(`/documents/${doc._id}/preview`)).status).toBe(404);
+  });
 });

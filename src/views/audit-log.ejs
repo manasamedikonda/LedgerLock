@@ -1,45 +1,52 @@
 <%- include('partials/header') %>
 
-<h1>Audit Trail: <%= doc.filename %></h1>
-<p class="muted">
-  <a href="/documents/owned" style="color: var(--accent);">&larr; Back to My Documents</a>
-  | <a href="/documents/<%= doc._id %>/report" style="color: var(--accent);">View Access Report</a>
-</p>
+<div class="page-head">
+  <div>
+    <h1>Audit Trail: <%= doc.filename %></h1>
+    <p class="muted" style="margin:0;">Append-only SHA-256 hash-chained log for this document.</p>
+  </div>
+  <div class="actions">
+    <a href="/documents/owned" class="btn btn-secondary btn-sm">&larr; My Documents</a>
+    <a href="/documents/<%= doc._id %>/report" class="btn btn-sm">Access Report</a>
+  </div>
+</div>
 
 <div class="card">
   <% if (entries.length === 0) { %>
     <p class="muted">No audit events recorded for this document.</p>
   <% } else { %>
-    <table>
-      <thead>
-        <tr>
-          <th>Seq</th>
-          <th>Timestamp</th>
-          <th>Actor</th>
-          <th>Action</th>
-          <th>Outcome</th>
-          <th>IP</th>
-          <th>Hash</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% entries.forEach(function(e) { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
           <tr>
-            <td>#<%= e.seq %></td>
-            <td class="muted"><%= new Date(e.ts).toISOString() %></td>
-            <td><%= e.actorEmail %></td>
-            <td><%= e.action %></td>
-            <td>
-              <span class="badge <%= e.outcome === 'success' ? 'badge-valid' : 'badge-broken' %>">
-                <%= e.outcome %>
-              </span>
-            </td>
-            <td class="muted"><%= e.ip %></td>
-            <td><code><%= e.hash.slice(0, 16) %>...</code></td>
+            <th>Seq</th>
+            <th>Timestamp (UTC)</th>
+            <th>Actor</th>
+            <th>Action</th>
+            <th>Outcome</th>
+            <th>IP</th>
+            <th>Hash</th>
           </tr>
-        <% }) %>
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          <% entries.forEach(function(e) { %>
+            <tr>
+              <td><code>#<%= e.seq %></code></td>
+              <td class="muted"><%= new Date(e.ts).toISOString() %></td>
+              <td><%= e.actorEmail %></td>
+              <td><strong><%= e.action %></strong></td>
+              <td>
+                <span class="badge <%= e.outcome === 'success' ? 'badge-valid' : 'badge-broken' %>">
+                  <%= e.outcome %>
+                </span>
+              </td>
+              <td class="muted"><%= e.ip %></td>
+              <td><code><%= e.hash.slice(0, 16) %>...</code></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
   <% } %>
 </div>
 

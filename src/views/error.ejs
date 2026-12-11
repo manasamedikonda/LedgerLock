@@ -1,9 +1,10 @@
 <%- include('partials/header') %>
 
-<div class="card" style="max-width: 540px; margin: 2rem auto;">
-  <h1><%= status %> &mdash; <%= title %></h1>
-  <p><%= message %></p>
-  <a class="btn btn-secondary" href="/">Go Home</a>
+<div class="card" style="max-width: 540px; margin: 2.5rem auto; text-align:center;">
+  <span class="badge badge-broken" style="margin-bottom: 0.75rem;">HTTP <%= status %></span>
+  <h1><%= title %></h1>
+  <p class="muted" style="margin-bottom: 1.5rem;"><%= message %></p>
+  <a class="btn btn-secondary" href="/">Return Home</a>
 </div>
 
 <%- include('partials/footer') %>
