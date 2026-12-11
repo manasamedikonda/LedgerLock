@@ -1,0 +1,16 @@
+<%- include('partials/header') %>
+
+<div class="card" style="max-width: 600px;">
+  <h1>User Profile</h1>
+  <table>
+    <tbody>
+      <tr><th>Full Name</th><td><%= user.name %></td></tr>
+      <tr><th>Email</th><td><%= user.email %></td></tr>
+      <tr><th>Role</th><td><span class="badge badge-info"><%= user.role.toUpperCase() %></span></td></tr>
+      <tr><th>Member Since</th><td><%= user.createdAt ? new Date(user.createdAt).toLocaleString() : 'Active Session' %></td></tr>
+      <tr><th>Session Security</th><td><span class="badge badge-valid">HttpOnly &bull; SameSite=Strict &bull; Server-Side</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<%- include('partials/footer') %>

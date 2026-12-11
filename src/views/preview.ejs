@@ -1,0 +1,38 @@
+<%- include('partials/header') %>
+
+<div class="page-head">
+  <div>
+    <h1>Preview: <%= doc.filename %></h1>
+    <p class="muted" style="margin:0;">
+      Type: <%= doc.mime %> &bull; Size: <%= (doc.size / 1024).toFixed(1) %> KB &bull;
+      Permission: <span class="badge badge-info"><%= accessLevel %></span>
+    </p>
+  </div>
+  <div class="actions">
+    <a href="/documents/<%= doc._id %>/view" class="btn btn-secondary btn-sm">Open Raw Inline</a>
+    <% if (canDownload) { %>
+      <a href="/documents/<%= doc._id %>/download" class="btn btn-sm">Download Original</a>
+    <% } %>
+  </div>
+</div>
+
+<div class="card" style="padding: 0.75rem;">
+  <% if (doc.mime === 'application/pdf' || doc.mime === 'text/plain' || doc.mime.startsWith('image/')) { %>
+    <iframe
+      src="/documents/<%= doc._id %>/view"
+      title="Document Preview"
+      style="width: 100%; height: 640px; border: 1px solid var(--border); border-radius: 8px; background: #fff;">
+    </iframe>
+  <% } else { %>
+    <div style="padding: 2rem; text-align: center;">
+      <p class="muted">Inline browser preview is not supported for <code><%= doc.mime %></code>.</p>
+      <% if (canDownload) { %>
+        <a href="/documents/<%= doc._id %>/download" class="btn">Download Document</a>
+      <% } else { %>
+        <p class="muted">Your current permission level (<code>view</code>) does not allow downloading.</p>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

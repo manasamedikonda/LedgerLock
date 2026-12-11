@@ -1,60 +1,69 @@
 <%- include('partials/header') %>
 
-<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
-  <h1 style="margin:0;">Owned by Me</h1>
-  <span class="badge <%= deniedCount > 0 ? 'badge-warn' : 'badge-valid' %>">
-    Denied access attempts on your docs: <%= deniedCount %>
-  </span>
+<div class="page-head">
+  <div>
+    <h1>My Documents</h1>
+    <p class="muted" style="margin:0;">Manage your private documents, sharing permissions, and audit trails.</p>
+  </div>
+  <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+    <span class="badge <%= deniedCount > 0 ? 'badge-warn' : 'badge-valid' %>">
+      Denied attempts: <%= deniedCount %>
+    </span>
+    <a href="/documents/upload" class="btn">+ Upload Document</a>
+  </div>
 </div>
 
 <div class="card">
-  <h2>Upload Private Document</h2>
-  <p class="muted">Files are private by default and stored in MongoDB GridFS (max 5MB; PDF, TXT, PNG, JPEG, WEBP).</p>
-  <form method="POST" action="/documents/upload" enctype="multipart/form-data">
-    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-    <label for="file">Select file</label>
-    <input id="file" name="file" type="file" required>
-    <button type="submit">Upload Document</button>
+  <form class="search-bar" method="GET" action="/documents/owned">
+    <input type="text" name="q" value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>" placeholder="Search documents by name...">
+    <button type="submit" class="btn btn-secondary">Search</button>
   </form>
-</div>
 
-<div class="card">
-  <h2>My Documents (<%= docs.length %>)</h2>
   <% if (docs.length === 0) { %>
-    <p class="muted">You have not uploaded any documents yet.</p>
+    <p class="muted">No documents found. <a href="/documents/upload" style="color: var(--indigo);">Upload a document</a> to get started.</p>
   <% } else { %>
-    <table>
-      <thead>
-        <tr>
-          <th>Filename</th>
-          <th>Type</th>
-          <th>Size</th>
-          <th>Uploaded</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% docs.forEach(function(doc) { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
           <tr>
-            <td><%= doc.filename %></td>
-            <td class="muted"><%= doc.mime %></td>
-            <td class="muted"><%= (doc.size / 1024).toFixed(1) %> KB</td>
-            <td class="muted"><%= new Date(doc.createdAt).toLocaleString() %></td>
-            <td class="actions">
-              <a class="btn btn-secondary" href="/documents/<%= doc._id %>/view">View</a>
-              <a class="btn btn-secondary" href="/documents/<%= doc._id %>/download">Download</a>
-              <a class="btn" href="/documents/<%= doc._id %>/share">Share</a>
-              <a class="btn btn-secondary" href="/documents/<%= doc._id %>/audit">Audit</a>
-              <a class="btn btn-secondary" href="/documents/<%= doc._id %>/report">Report</a>
-              <form class="inline-form" method="POST" action="/documents/<%= doc._id %>/delete">
-                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                <button type="submit" class="btn btn-danger">Delete</button>
-              </form>
-            </td>
+            <th>Filename</th>
+            <th>Type</th>
+            <th>Size</th>
+            <th>Status</th>
+            <th>Uploaded</th>
+            <th>Actions</th>
           </tr>
-        <% }) %>
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          <% docs.forEach(function(doc) { %>
+            <tr>
+              <td><strong><%= doc.filename %></strong></td>
+              <td class="muted"><%= doc.mime %></td>
+              <td class="muted"><%= (doc.size / 1024).toFixed(1) %> KB</td>
+              <td>
+                <% if (doc.isShared) { %>
+                  <span class="badge badge-info">Shared</span>
+                <% } else { %>
+                  <span class="badge badge-neutral">Private</span>
+                <% } %>
+              </td>
+              <td class="muted"><%= new Date(doc.createdAt).toLocaleDateString() %></td>
+              <td class="actions">
+                <a class="btn btn-secondary btn-sm" href="/documents/<%= doc._id %>/preview">Preview</a>
+                <a class="btn btn-secondary btn-sm" href="/documents/<%= doc._id %>/download">Download</a>
+                <a class="btn btn-sm" href="/documents/<%= doc._id %>/share">Share</a>
+                <a class="btn btn-secondary btn-sm" href="/documents/<%= doc._id %>/audit">Audit</a>
+                <a class="btn btn-secondary btn-sm" href="/documents/<%= doc._id %>/report">Report</a>
+                <form class="inline-form" method="POST" action="/documents/<%= doc._id %>/delete">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
   <% } %>
 </div>
 

@@ -10,7 +10,7 @@ async function loadCurrentUser(req, res, next) {
   }
 
   try {
-    const user = await User.findById(req.session.userId).select('_id email role').lean();
+    const user = await User.findById(req.session.userId).select('_id name email role createdAt').lean();
     if (!user) {
       // Session points to a deleted user: clear it
       req.session.userId = null;
@@ -18,8 +18,10 @@ async function loadCurrentUser(req, res, next) {
     }
     req.user = {
       id: user._id.toString(),
+      name: user.name || user.email.split('@')[0],
       email: user.email,
       role: user.role,
+      createdAt: user.createdAt,
     };
     res.locals.currentUser = req.user;
     return next();

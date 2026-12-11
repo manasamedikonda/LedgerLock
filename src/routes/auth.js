@@ -31,7 +31,7 @@ function establishSession(req, userId) {
 }
 
 router.get('/signup', (req, res) => {
-  if (req.user) return res.redirect('/documents/owned');
+  if (req.user) return res.redirect('/dashboard');
   return res.render('signup', { title: 'Sign Up', error: null });
 });
 
@@ -39,11 +39,18 @@ router.post(
   '/signup',
   authLimiter,
   [
+    body('name').optional({ values: 'falsy' }).isString().trim().isLength({ min: 1, max: 80 }),
     body('email').isEmail().withMessage('Valid email is required.').normalizeEmail(),
     body('password')
       .isString()
       .isLength({ min: 8, max: 128 })
       .withMessage('Password must be between 8 and 128 characters.'),
+    body('confirmPassword').custom((val, { req }) => {
+      if (val !== undefined && val !== req.body.password) {
+        throw new Error('Passwords do not match.');
+      }
+      return true;
+    }),
   ],
   async (req, res, next) => {
     try {
@@ -56,6 +63,7 @@ router.post(
       }
 
       const { email, password } = req.body;
+      const name = (req.body.name && req.body.name.trim()) || email.split('@')[0];
       const existing = await User.findOne({ email }).select('_id').lean();
       if (existing) {
         return res.status(400).render('signup', {
@@ -68,13 +76,14 @@ router.post(
 
       // Security: Never accept role from req.body; always default to 'user'
       const user = await User.create({
+        name,
         email,
         passwordHash,
         role: 'user',
       });
 
       await establishSession(req, user._id.toString());
-      return res.redirect('/documents/owned');
+      return res.redirect('/dashboard');
     } catch (err) {
       return next(err);
     }
@@ -82,7 +91,7 @@ router.post(
 );
 
 router.get('/login', (req, res) => {
-  if (req.user) return res.redirect('/documents/owned');
+  if (req.user) return res.redirect('/dashboard');
   return res.render('login', { title: 'Log In', error: null });
 });
 
@@ -132,7 +141,7 @@ router.post(
         ip: req.ip,
       });
 
-      return res.redirect('/documents/owned');
+      return res.redirect('/dashboard');
     } catch (err) {
       return next(err);
     }

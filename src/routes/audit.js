@@ -29,6 +29,12 @@ async function attachActorEmails(entries) {
 router.get('/audit/verify', requireAuth, async (req, res, next) => {
   try {
     const result = await verifyChain();
+    if (req.headers.accept && req.headers.accept.includes('text/html')) {
+      return res.status(result.valid ? 200 : 409).render('audit-verify', {
+        title: 'Audit Integrity Verification',
+        result,
+      });
+    }
     return res.status(result.valid ? 200 : 409).json(result);
   } catch (err) {
     return next(err);

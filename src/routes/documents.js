@@ -17,6 +17,8 @@ const router = express.Router();
 const MAX_FILE_SIZE = Number(process.env.MAX_FILE_SIZE_BYTES) || 5 * 1024 * 1024;
 const ALLOWED_MIMES = new Set([
   'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   'text/plain',
   'image/png',
   'image/jpeg',
@@ -28,7 +30,7 @@ const upload = multer({
   limits: { fileSize: MAX_FILE_SIZE },
   fileFilter: (_req, file, cb) => {
     if (!ALLOWED_MIMES.has(file.mimetype)) {
-      const err = new Error('Unsupported file type. Allowed: PDF, TXT, PNG, JPEG, WEBP.');
+      const err = new Error('Unsupported file type. Allowed: PDF, DOC, DOCX, TXT, PNG, JPG, JPEG, WEBP.');
       err.status = 400;
       return cb(err);
     }
@@ -66,27 +68,59 @@ function handleUpload(req, res, next) {
   });
 }
 
-// List documents owned by current user + denied attempts counter
+// Dedicated Upload Document page
+router.get('/upload', requireAuth, (req, res) => {
+  return res.render('upload', {
+    title: 'Upload Document',
+    error: null,
+  });
+});
+
+// List documents owned by current user + search + sharing status + denied attempts counter
 router.get('/owned', requireAuth, async (req, res, next) => {
   try {
-    const docs = await Document.find({ ownerId: req.user.id })
+    const q = typeof req.query.q === 'string' ? req.query.q.trim().toLowerCase() : '';
+    let docs = await Document.find({ ownerId: req.user.id })
       .sort({ createdAt: -1 })
       .lean();
 
+    if (q) {
+      docs = docs.filter((d) => d.filename.toLowerCase().includes(q));
+    }
+
     const docIds = docs.map((d) => d._id);
+    const now = new Date();
     const AuditLog = getAuditLogModel();
-    const deniedCount = docIds.length
-      ? await AuditLog.countDocuments({
-          documentId: { $in: docIds },
-          action: 'access_denied',
-          outcome: 'denied',
-        })
-      : 0;
+    const [deniedCount, activeGrants] = await Promise.all([
+      docIds.length
+        ? AuditLog.countDocuments({
+            documentId: { $in: docIds },
+            action: 'access_denied',
+            outcome: 'denied',
+          })
+        : 0,
+      docIds.length
+        ? Grant.find({
+            documentId: { $in: docIds },
+            revokedAt: null,
+            $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
+          })
+            .select('documentId')
+            .lean()
+        : [],
+    ]);
+
+    const sharedDocSet = new Set(activeGrants.map((g) => String(g.documentId)));
+    const docsWithStatus = docs.map((d) => ({
+      ...d,
+      isShared: sharedDocSet.has(String(d._id)),
+    }));
 
     return res.render('my-documents', {
       title: 'My Documents',
-      docs,
+      docs: docsWithStatus,
       deniedCount,
+      searchQuery: q,
       error: null,
     });
   } catch (err) {
@@ -94,9 +128,10 @@ router.get('/owned', requireAuth, async (req, res, next) => {
   }
 });
 
-// List documents shared with current user (active grants only)
+// List documents shared with current user (active grants only + search)
 router.get('/shared', requireAuth, async (req, res, next) => {
   try {
+    const q = typeof req.query.q === 'string' ? req.query.q.trim().toLowerCase() : '';
     const now = new Date();
     const grants = await Grant.find({
       userId: req.user.id,
@@ -104,15 +139,21 @@ router.get('/shared', requireAuth, async (req, res, next) => {
       $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
     })
       .populate('documentId')
-      .populate('grantedBy', 'email')
+      .populate('grantedBy', 'name email')
       .sort({ createdAt: -1 })
       .lean();
 
-    const activeShares = grants.filter((g) => g.documentId !== null);
+    let activeShares = grants.filter((g) => g.documentId !== null);
+    if (q) {
+      activeShares = activeShares.filter((g) =>
+        g.documentId.filename.toLowerCase().includes(q)
+      );
+    }
 
     return res.render('shared-with-me', {
       title: 'Shared With Me',
       shares: activeShares,
+      searchQuery: q,
     });
   } catch (err) {
     return next(err);
@@ -165,6 +206,22 @@ router.post('/upload', requireAuth, handleUpload, verifyCsrfToken, async (req, r
   } catch (err) {
     return next(err);
   }
+});
+
+// Document Preview UI page (embeds /documents/:id/view safely)
+router.get('/:id/preview', requireAuth, requireDocumentAccess('view'), (req, res) => {
+  const { doc, grant, accessType } = req.authz;
+  const canDownload =
+    accessType === 'owner' ||
+    accessType === 'admin' ||
+    (grant && grant.level === 'download');
+
+  return res.render('preview', {
+    title: `Preview: ${doc.filename}`,
+    doc,
+    canDownload,
+    accessLevel: accessType === 'grant' ? grant.level : accessType,
+  });
 });
 
 // View document inline (requires 'view' or 'download' grant, or owner/admin)

@@ -1,0 +1,90 @@
+<%- include('partials/header') %>
+
+<div class="page-head">
+  <div>
+    <h1>Security Dashboard</h1>
+    <p class="muted" style="margin:0;">Overview of your documents, active shares, and audit activity.</p>
+  </div>
+  <a href="/documents/upload" class="btn">+ Upload Document</a>
+</div>
+
+<div class="grid-4">
+  <div class="stat-card">
+    <div class="stat-label">Documents Owned</div>
+    <div class="stat-value"><%= stats.ownedCount %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Active Shares Granted</div>
+    <div class="stat-value"><%= stats.sharedByMeCount %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Shared With Me</div>
+    <div class="stat-value"><%= stats.sharedWithMeCount %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Denied Attempts</div>
+    <div class="stat-value" style="color: <%= stats.deniedCount > 0 ? 'var(--danger)' : 'var(--success)' %>;">
+      <%= stats.deniedCount %>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="page-head" style="margin-bottom:0.75rem;">
+    <h2 style="margin:0;">Recent Documents</h2>
+    <a href="/documents/owned" class="btn btn-secondary btn-sm">View All</a>
+  </div>
+  <% if (recentDocs.length === 0) { %>
+    <p class="muted">No documents uploaded yet. <a href="/documents/upload" style="color: var(--indigo);">Upload your first document</a>.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Filename</th><th>Type</th><th>Size</th><th>Uploaded</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <% recentDocs.forEach(function(doc) { %>
+            <tr>
+              <td><strong><%= doc.filename %></strong></td>
+              <td class="muted"><%= doc.mime %></td>
+              <td class="muted"><%= (doc.size / 1024).toFixed(1) %> KB</td>
+              <td class="muted"><%= new Date(doc.createdAt).toLocaleDateString() %></td>
+              <td class="actions">
+                <a class="btn btn-secondary btn-sm" href="/documents/<%= doc._id %>/preview">Preview</a>
+                <a class="btn btn-sm" href="/documents/<%= doc._id %>/share">Share</a>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+
+<div class="card">
+  <h2>Recent Audit Activity</h2>
+  <% if (recentEvents.length === 0) { %>
+    <p class="muted">No audit events recorded yet.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Seq</th><th>Action</th><th>Outcome</th><th>IP</th><th>Timestamp</th></tr>
+        </thead>
+        <tbody>
+          <% recentEvents.forEach(function(ev) { %>
+            <tr>
+              <td><code>#<%= ev.seq %></code></td>
+              <td><strong><%= ev.action %></strong></td>
+              <td><span class="badge <%= ev.outcome === 'success' ? 'badge-valid' : 'badge-broken' %>"><%= ev.outcome %></span></td>
+              <td class="muted"><%= ev.ip %></td>
+              <td class="muted"><%= new Date(ev.ts).toISOString() %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

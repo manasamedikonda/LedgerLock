@@ -10,6 +10,7 @@ const { loadCurrentUser } = require('./middleware/auth');
 const authRoutes = require('./routes/auth');
 const documentRoutes = require('./routes/documents');
 const auditRoutes = require('./routes/audit');
+const dashboardRoutes = require('./routes/dashboard');
 
 function createApp({ mongoUri, sessionSecret }) {
   if (!mongoUri) {
@@ -64,12 +65,13 @@ function createApp({ mongoUri, sessionSecret }) {
 
   app.get('/', (req, res) => {
     if (req.user) {
-      return res.redirect('/documents/owned');
+      return res.redirect('/dashboard');
     }
-    return res.redirect('/login');
+    return res.render('landing', { title: 'Your Documents. Your Control. Your Trust.' });
   });
 
   app.use('/', authRoutes);
+  app.use('/', dashboardRoutes);
   app.use('/documents', documentRoutes);
   app.use('/', auditRoutes);
 

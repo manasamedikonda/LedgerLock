@@ -1,38 +1,52 @@
 <%- include('partials/header') %>
 
-<h1>Shared With Me</h1>
+<div class="page-head">
+  <div>
+    <h1>Shared With Me</h1>
+    <p class="muted" style="margin:0;">Documents others have granted you access to.</p>
+  </div>
+</div>
 
 <div class="card">
+  <form class="search-bar" method="GET" action="/documents/shared">
+    <input type="text" name="q" value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>" placeholder="Search shared documents...">
+    <button type="submit" class="btn btn-secondary">Search</button>
+  </form>
+
   <% if (shares.length === 0) { %>
     <p class="muted">No active documents are currently shared with you.</p>
   <% } else { %>
-    <table>
-      <thead>
-        <tr>
-          <th>Filename</th>
-          <th>Shared By</th>
-          <th>Permission</th>
-          <th>Expires</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% shares.forEach(function(share) { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
           <tr>
-            <td><%= share.documentId.filename %></td>
-            <td class="muted"><%= share.grantedBy ? share.grantedBy.email : 'Owner' %></td>
-            <td><span class="badge badge-info"><%= share.level %></span></td>
-            <td class="muted"><%= share.expiresAt ? new Date(share.expiresAt).toLocaleString() : 'Never' %></td>
-            <td class="actions">
-              <a class="btn btn-secondary" href="/documents/<%= share.documentId._id %>/view">View</a>
-              <% if (share.level === 'download') { %>
-                <a class="btn" href="/documents/<%= share.documentId._id %>/download">Download</a>
-              <% } %>
-            </td>
+            <th>Filename</th>
+            <th>Owner</th>
+            <th>Permission</th>
+            <th>Shared Date</th>
+            <th>Expires</th>
+            <th>Actions</th>
           </tr>
-        <% }) %>
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          <% shares.forEach(function(share) { %>
+            <tr>
+              <td><strong><%= share.documentId.filename %></strong></td>
+              <td class="muted"><%= share.grantedBy ? (share.grantedBy.name || share.grantedBy.email) : 'Owner' %></td>
+              <td><span class="badge badge-info"><%= share.level.toUpperCase() %></span></td>
+              <td class="muted"><%= new Date(share.createdAt).toLocaleDateString() %></td>
+              <td class="muted"><%= share.expiresAt ? new Date(share.expiresAt).toLocaleString() : 'Never' %></td>
+              <td class="actions">
+                <a class="btn btn-secondary btn-sm" href="/documents/<%= share.documentId._id %>/preview">Preview</a>
+                <% if (share.level === 'download') { %>
+                  <a class="btn btn-sm" href="/documents/<%= share.documentId._id %>/download">Download</a>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
   <% } %>
 </div>
 

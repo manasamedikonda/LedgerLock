@@ -1,0 +1,54 @@
+<%- include('partials/header') %>
+
+<div class="page-head">
+  <div>
+    <h1>Admin Security Console</h1>
+    <p class="muted" style="margin:0;">System-wide metrics and tamper-evident audit ledger.</p>
+  </div>
+  <% if (chainStatus.valid) { %>
+    <span class="badge badge-valid">Hash Chain: VALID (<%= chainStatus.totalEntries %> entries)</span>
+  <% } else { %>
+    <span class="badge badge-broken">Hash Chain: BROKEN at seq #<%= chainStatus.brokenAtSeq %></span>
+  <% } %>
+</div>
+
+<div class="grid-3">
+  <div class="stat-card">
+    <div class="stat-label">Registered Users</div>
+    <div class="stat-value"><%= stats.totalUsers %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Documents</div>
+    <div class="stat-value"><%= stats.totalDocs %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Active Shares</div>
+    <div class="stat-value"><%= stats.activeGrants %></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>System-Wide Audit Log (Latest 30)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Seq</th><th>Actor</th><th>Action</th><th>Outcome</th><th>IP</th><th>Timestamp</th><th>Hash</th></tr>
+      </thead>
+      <tbody>
+        <% logs.forEach(function(l) { %>
+          <tr>
+            <td><code>#<%= l.seq %></code></td>
+            <td><%= l.actorEmail %></td>
+            <td><strong><%= l.action %></strong></td>
+            <td><span class="badge <%= l.outcome === 'success' ? 'badge-valid' : 'badge-broken' %>"><%= l.outcome %></span></td>
+            <td class="muted"><%= l.ip %></td>
+            <td class="muted"><%= new Date(l.ts).toISOString() %></td>
+            <td><code><%= l.hash.slice(0, 14) %>...</code></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

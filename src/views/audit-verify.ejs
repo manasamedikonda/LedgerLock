@@ -1,0 +1,31 @@
+<%- include('partials/header') %>
+
+<div class="page-head">
+  <div>
+    <h1>Audit Chain Integrity Verification</h1>
+    <p class="muted" style="margin:0;">Recomputes every SHA-256 link from genesis to head.</p>
+  </div>
+  <a href="/audit/verify" class="btn btn-secondary">Re-verify Chain</a>
+</div>
+
+<div class="card">
+  <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1.25rem; flex-wrap:wrap;">
+    <% if (result.valid) { %>
+      <span class="badge badge-valid" style="font-size:0.95rem; padding:0.4rem 0.9rem;">CHAIN INTEGRITY: VALID</span>
+    <% } else { %>
+      <span class="badge badge-broken" style="font-size:0.95rem; padding:0.4rem 0.9rem;">CHAIN INTEGRITY: BROKEN</span>
+    <% } %>
+    <span class="muted">Total verified entries: <strong><%= result.totalEntries %></strong></span>
+  </div>
+
+  <table>
+    <tbody>
+      <tr><th>Status</th><td><%= result.valid ? 'All hashes match sequentially from genesis.' : 'Tampering or sequence gap detected.' %></td></tr>
+      <tr><th>Total Audit Entries</th><td><%= result.totalEntries %></td></tr>
+      <tr><th>First Broken Sequence</th><td><%= result.brokenAtSeq !== null ? '#' + result.brokenAtSeq : 'None' %></td></tr>
+      <tr><th>Details</th><td><%= result.reason || 'No anomalies detected.' %></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<%- include('partials/footer') %>
