@@ -2,6 +2,8 @@ const request = require('supertest');
 const mongoose = require('mongoose');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
+jest.setTimeout(15000);
+
 const { connectDB, disconnectDB } = require('../src/config/db');
 const { createApp } = require('../src/app');
 const User = require('../src/models/User');
