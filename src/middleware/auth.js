@@ -35,7 +35,10 @@ async function loadCurrentUser(req, res, next) {
  */
 function requireAuth(req, res, next) {
   if (!req.user) {
-    if (req.headers.accept && req.headers.accept.includes('application/json')) {
+    if (
+      req.originalUrl.startsWith('/api/') ||
+      (req.headers.accept && req.headers.accept.includes('application/json'))
+    ) {
       return res.status(401).json({ error: 'Authentication required' });
     }
     return res.redirect('/login');

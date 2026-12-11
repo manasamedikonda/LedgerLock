@@ -31,6 +31,9 @@ function verifyCsrfToken(req, res, next) {
     '';
 
   if (!expected || !provided) {
+    if (req.originalUrl.startsWith('/api/')) {
+      return res.status(403).json({ error: 'Invalid or missing CSRF token.' });
+    }
     return res.status(403).render('error', {
       title: 'Forbidden',
       status: 403,
@@ -45,6 +48,9 @@ function verifyCsrfToken(req, res, next) {
     expectedBuf.length !== providedBuf.length ||
     !crypto.timingSafeEqual(expectedBuf, providedBuf)
   ) {
+    if (req.originalUrl.startsWith('/api/')) {
+      return res.status(403).json({ error: 'Invalid or missing CSRF token.' });
+    }
     return res.status(403).render('error', {
       title: 'Forbidden',
       status: 403,

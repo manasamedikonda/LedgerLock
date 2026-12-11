@@ -68,11 +68,21 @@
               </td>
               <td>
                 <% if (!isRevoked && g.userId) { %>
-                  <form class="inline-form" method="POST" action="/documents/<%= doc._id %>/revoke">
-                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                    <input type="hidden" name="userId" value="<%= g.userId._id %>">
-                    <button type="submit" class="btn btn-danger btn-sm">Revoke Immediately</button>
-                  </form>
+                  <div class="actions">
+                    <form class="inline-form" method="POST" action="/documents/<%= doc._id %>/share">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <input type="hidden" name="email" value="<%= g.userId.email %>">
+                      <input type="hidden" name="level" value="<%= g.level === 'view' ? 'download' : 'view' %>">
+                      <button type="submit" class="btn btn-secondary btn-sm">
+                        Switch to <%= g.level === 'view' ? 'DOWNLOAD' : 'VIEW' %>
+                      </button>
+                    </form>
+                    <form class="inline-form" method="POST" action="/documents/<%= doc._id %>/revoke">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <input type="hidden" name="userId" value="<%= g.userId._id %>">
+                      <button type="submit" class="btn btn-danger btn-sm">Revoke Immediately</button>
+                    </form>
+                  </div>
                 <% } else { %>
                   <span class="muted">&mdash;</span>
                 <% } %>

@@ -118,7 +118,10 @@ function requireDocumentAccess(requiredLevel) {
             ? 'Document not found.'
             : 'You do not have permission to perform this action.';
 
-        if (req.headers.accept && req.headers.accept.includes('application/json')) {
+        if (
+          req.originalUrl.startsWith('/api/') ||
+          (req.headers.accept && req.headers.accept.includes('application/json'))
+        ) {
           return res.status(result.status).json({ error: message });
         }
         return res.status(result.status).render('error', {

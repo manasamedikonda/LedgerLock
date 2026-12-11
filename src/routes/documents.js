@@ -11,6 +11,7 @@ const { requireAuth } = require('../middleware/auth');
 const { authorize, requireDocumentAccess } = require('../middleware/authorize');
 const { verifyCsrfToken } = require('../middleware/csrf');
 const { logAudit } = require('../services/auditLogger');
+const { validateFileSignature } = require('../utils/fileValidation');
 
 const router = express.Router();
 
@@ -169,6 +170,14 @@ router.post('/upload', requireAuth, handleUpload, verifyCsrfToken, async (req, r
         title: 'Upload Error',
         status: 400,
         message: 'Please select a file to upload.',
+      });
+    }
+
+    if (!validateFileSignature(req.file.buffer, req.file.mimetype)) {
+      return res.status(400).render('error', {
+        title: 'Upload Error',
+        status: 400,
+        message: 'File content does not match its declared file type.',
       });
     }
 

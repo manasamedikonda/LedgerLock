@@ -403,4 +403,84 @@ describe('LedgerLock Security Guarantees', () => {
     expect((await agentA.get(`/documents/${doc._id}/preview`)).status).toBe(200);
     expect((await agentB.get(`/documents/${doc._id}/preview`)).status).toBe(404);
   });
+
+  test('REST API, magic-byte validation, append-only Mongoose hooks, expired session, and concurrent revocation', async () => {
+    const agentA = request.agent(app);
+    const agentB = request.agent(app);
+    await signupAndLogin(agentA, 'api-owner@example.com');
+    await signupAndLogin(agentB, 'api-user@example.com');
+
+    const csrfA = await getAgentCsrf(agentA);
+    const csrfB = await getAgentCsrf(agentB);
+
+    // 1. Magic-byte spoofing: fake PDF bytes with application/pdf MIME is rejected
+    const spoofedPdf = await agentA
+      .post('/api/documents/upload')
+      .field('_csrf', csrfA)
+      .attach('file', Buffer.from('MZ_NOT_A_REAL_PDF'), {
+        filename: 'fake.pdf',
+        contentType: 'application/pdf',
+      });
+    expect(spoofedPdf.status).toBe(400);
+
+    // 2. Valid API upload (real PDF magic header)
+    const uploadRes = await agentA
+      .post('/api/documents/upload')
+      .field('_csrf', csrfA)
+      .attach('file', Buffer.from('%PDF-1.4\n%test'), {
+        filename: 'contract.pdf',
+        contentType: 'application/pdf',
+      });
+    expect(uploadRes.status).toBe(201);
+    const docId = uploadRes.body.document._id;
+
+    // 3. User search API finds User B without leaking passwordHash
+    const searchRes = await agentA.get('/api/users/search?email=api-user');
+    expect(searchRes.status).toBe(200);
+    expect(searchRes.body.users.length).toBe(1);
+    expect(searchRes.body.users[0].passwordHash).toBeUndefined();
+
+    // 4. Share via API at VIEW, then PATCH to DOWNLOAD, then DELETE share
+    const shareRes = await agentA
+      .post(`/api/documents/${docId}/share`)
+      .set('x-csrf-token', csrfA)
+      .send({ email: 'api-user@example.com', level: 'VIEW' });
+    expect(shareRes.status).toBe(201);
+    const shareId = shareRes.body.share._id;
+
+    expect((await agentB.get(`/api/documents/${docId}/preview`)).status).toBe(200);
+    expect((await agentB.get(`/api/documents/${docId}/download`)).status).toBe(403);
+
+    const patchRes = await agentA
+      .patch(`/api/documents/${docId}/share/${shareId}`)
+      .set('x-csrf-token', csrfA)
+      .send({ level: 'DOWNLOAD' });
+    expect(patchRes.status).toBe(200);
+    expect((await agentB.get(`/api/documents/${docId}/download`)).status).toBe(200);
+
+    // 5. Revoke via DELETE /api/documents/:id/share/:shareId and verify concurrent requests all fail
+    const delShareRes = await agentA
+      .delete(`/api/documents/${docId}/share/${shareId}`)
+      .set('x-csrf-token', csrfA);
+    expect(delShareRes.status).toBe(200);
+
+    const concurrent = await Promise.all([
+      agentB.get(`/api/documents/${docId}/preview`),
+      agentB.get(`/api/documents/${docId}/download`),
+      agentB.get(`/documents/${docId}/view`),
+    ]);
+    concurrent.forEach((r) => expect(r.status).toBe(404));
+
+    // 6. Ordinary user cannot access /api/admin/audit
+    expect((await agentB.get('/api/admin/audit')).status).toBe(403);
+
+    // 7. AuditLog blocks updateOne / deleteOne at Mongoose level
+    const AuditLog = getAuditLogModel();
+    await expect(AuditLog.updateOne({}, { $set: { action: 'delete' } })).rejects.toThrow(/append-only/i);
+    await expect(AuditLog.deleteOne({})).rejects.toThrow(/append-only/i);
+
+    // 8. Logged-out / expired session gets 401 on protected API
+    await agentB.post('/logout').set('x-csrf-token', csrfB);
+    expect((await agentB.get('/api/documents')).status).toBe(401);
+  });
 });

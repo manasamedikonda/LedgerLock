@@ -11,6 +11,7 @@ const authRoutes = require('./routes/auth');
 const documentRoutes = require('./routes/documents');
 const auditRoutes = require('./routes/audit');
 const dashboardRoutes = require('./routes/dashboard');
+const apiRoutes = require('./routes/api');
 
 function createApp({ mongoUri, sessionSecret }) {
   if (!mongoUri) {
@@ -57,7 +58,10 @@ function createApp({ mongoUri, sessionSecret }) {
 
   // Multipart upload verifies CSRF right after multer parses req.body._csrf
   app.use((req, res, next) => {
-    if (req.method === 'POST' && req.path === '/documents/upload') {
+    if (
+      req.method === 'POST' &&
+      (req.path === '/documents/upload' || req.path === '/api/documents/upload')
+    ) {
       return next();
     }
     return verifyCsrfToken(req, res, next);
@@ -78,6 +82,7 @@ function createApp({ mongoUri, sessionSecret }) {
   app.use('/', dashboardRoutes);
   app.use('/documents', documentRoutes);
   app.use('/', auditRoutes);
+  app.use('/api', apiRoutes);
 
   // 404 fallback
   app.use((req, res) => {
