@@ -63,6 +63,10 @@ function createApp({ mongoUri, sessionSecret }) {
     return verifyCsrfToken(req, res, next);
   });
 
+  app.get('/health', (_req, res) => {
+    res.status(200).json({ status: 'ok' });
+  });
+
   app.get('/', (req, res) => {
     if (req.user) {
       return res.redirect('/dashboard');

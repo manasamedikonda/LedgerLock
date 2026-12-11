@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "LedgerLock - Secure document-sharing system with GridFS, central authorization, immediate revoke, and tamper-evident audit hash chain",
   "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
     "start": "node server.js",
     "test": "jest --runInBand --forceExit"
