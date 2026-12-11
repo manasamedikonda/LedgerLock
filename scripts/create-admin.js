@@ -1,7 +1,7 @@
 require('dotenv').config();
 const bcrypt = require('bcrypt');
-const { connectDB, disconnectDB } = require('../src/config/db');
-const User = require('../src/models/User');
+const { connectDB, disconnectDB } = require('../backend/config/db');
+const User = require('../backend/models/User');
 
 async function main() {
   const [, , emailArg, passwordArg, nameArg] = process.argv;

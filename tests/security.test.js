@@ -4,12 +4,12 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
 
 jest.setTimeout(15000);
 
-const { connectDB, disconnectDB } = require('../src/config/db');
-const { createApp } = require('../src/app');
-const User = require('../src/models/User');
-const Document = require('../src/models/Document');
-const Grant = require('../src/models/Grant');
-const { getAuditLogModel } = require('../src/models/AuditLog');
+const { connectDB, disconnectDB } = require('../backend/config/db');
+const { createApp } = require('../backend/app');
+const User = require('../backend/models/User');
+const Document = require('../backend/models/Document');
+const Grant = require('../backend/models/Grant');
+const { getAuditLogModel } = require('../backend/models/AuditLog');
 
 let mongoServer;
 let app;

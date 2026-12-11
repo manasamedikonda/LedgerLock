@@ -1,6 +1,6 @@
 require('dotenv').config();
-const { connectDB, disconnectDB } = require('./src/config/db');
-const { createApp } = require('./src/app');
+const { connectDB, disconnectDB } = require('./backend/config/db');
+const { createApp } = require('./backend/app');
 
 const PORT = process.env.PORT || 3000;
 const MONGODB_URI = process.env.MONGODB_URI;

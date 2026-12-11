@@ -27,7 +27,7 @@ function createApp({ mongoUri, sessionSecret }) {
   // Trust reverse proxy (Render/Railway) for secure cookies and client IP
   app.set('trust proxy', 1);
   app.set('view engine', 'ejs');
-  app.set('views', path.join(__dirname, 'views'));
+  app.set('views', path.join(__dirname, '../frontend/views'));
 
   app.use(securityHeaders);
   app.use(express.urlencoded({ extended: false, limit: '100kb' }));

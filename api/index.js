@@ -1,6 +1,6 @@
 require('dotenv').config();
-const { connectDB } = require('../src/config/db');
-const { createApp } = require('../src/app');
+const { connectDB } = require('../backend/config/db');
+const { createApp } = require('../backend/app');
 
 let appInstance = null;
 let initPromise = null;
