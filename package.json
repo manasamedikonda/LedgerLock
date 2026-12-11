@@ -1,0 +1,37 @@
+{
+  "name": "ledgerlock",
+  "version": "1.0.0",
+  "description": "LedgerLock - Secure document-sharing system with GridFS, central authorization, immediate revoke, and tamper-evident audit hash chain",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "jest --runInBand --forceExit"
+  },
+  "keywords": [
+    "security",
+    "express",
+    "mongodb",
+    "gridfs",
+    "audit-log"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "connect-mongo": "^5.1.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "express-validator": "^7.2.1",
+    "helmet": "^8.0.0",
+    "mongo-sanitize": "^1.1.0",
+    "mongoose": "^8.9.5",
+    "multer": "^1.4.5-lts.1",
+    "ejs": "^3.1.10"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "mongodb-memory-server": "^10.1.4",
+    "supertest": "^7.0.0"
+  }
+}

@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+
+<div class="card" style="max-width: 440px; margin: 2rem auto;">
+  <h1>Sign Up</h1>
+  <% if (error) { %>
+    <div class="alert-error"><%= error %></div>
+  <% } %>
+  <form method="POST" action="/signup">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required autocomplete="email">
+
+    <label for="password">Password (min 8 characters)</label>
+    <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password">
+
+    <button type="submit">Create Account</button>
+  </form>
+  <p class="muted" style="margin-top: 1rem;">
+    Already have an account? <a href="/login" style="color: var(--accent);">Log in</a>
+  </p>
+</div>
+
+<%- include('partials/footer') %>

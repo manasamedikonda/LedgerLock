@@ -1,0 +1,39 @@
+<%- include('partials/header') %>
+
+<h1>Shared With Me</h1>
+
+<div class="card">
+  <% if (shares.length === 0) { %>
+    <p class="muted">No active documents are currently shared with you.</p>
+  <% } else { %>
+    <table>
+      <thead>
+        <tr>
+          <th>Filename</th>
+          <th>Shared By</th>
+          <th>Permission</th>
+          <th>Expires</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% shares.forEach(function(share) { %>
+          <tr>
+            <td><%= share.documentId.filename %></td>
+            <td class="muted"><%= share.grantedBy ? share.grantedBy.email : 'Owner' %></td>
+            <td><span class="badge badge-info"><%= share.level %></span></td>
+            <td class="muted"><%= share.expiresAt ? new Date(share.expiresAt).toLocaleString() : 'Never' %></td>
+            <td class="actions">
+              <a class="btn btn-secondary" href="/documents/<%= share.documentId._id %>/view">View</a>
+              <% if (share.level === 'download') { %>
+                <a class="btn" href="/documents/<%= share.documentId._id %>/download">Download</a>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>
